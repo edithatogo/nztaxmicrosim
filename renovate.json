@@ -6,18 +6,21 @@
   ],
   "timezone": "Pacific/Auckland",
   "schedule": [
-    "before 6am on Monday"
+    "* 0-5 * * 1"
   ],
   "labels": [
     "dependencies"
   ],
-  "dependencyDashboard": true,
   "automerge": false,
   "enabledManagers": [
     "pep621",
     "pip_requirements",
-    "github-actions"
+    "github-actions",
+    "pre-commit"
   ],
+  "pre-commit": {
+    "enabled": true
+  },
   "rangeStrategy": "bump",
   "platformAutomerge": false,
   "packageRules": [
