@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>edithatogo/renovate-config",
+    ":semanticCommits"
+  ],
+  "timezone": "Pacific/Auckland",
+  "schedule": [
+    "* 0-5 * * 1"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "automerge": false,
+  "enabledManagers": [
+    "pep621",
+    "pip_requirements",
+    "github-actions",
+    "pre-commit"
+  ],
+  "pre-commit": {
+    "enabled": true
+  },
+  "rangeStrategy": "bump",
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Retain repository-local reviewed update policy; inherited rules must not automerge",
+      "matchPackageNames": [
+        "*"
+      ],
+      "automerge": false,
+      "platformAutomerge": false,
+      "dependencyDashboardApproval": false
+    }
+  ]
+}
