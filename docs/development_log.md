@@ -9,3 +9,9 @@
 - **Description:** Added missing JSS, SPS, SLP, and accommodation supplement sections to `parameters_2024-2025.json`.
 - **Rationale:** Ensure benefit calculations for 2024-25 have complete parameter data.
 - **Impact:** Loading the 2024-25 parameters now provides full set of benefit values.
+
+#### 2026-12-17: Refresh shared dependency maintenance
+
+- **Description:** Incorporate the received Python compatibility runner repair into the shared Renovate preset candidate, inherit dashboard enablement, preserve the Auckland Monday maintenance window in cron form, and enable reviewed proposals for the three external pre-commit hook repositories.
+- **Rationale:** Complete the repository-specific prerequisites for repository-standards issue #2 while keeping the existing no-automerge policy.
+- **Impact:** Native checks and subsequent hosted extraction remain the acceptance evidence. Historical removal chronology, unversioned Python requirements and unavailable automated review authentication remain explicit; model behavior and Python compatibility are unchanged.
