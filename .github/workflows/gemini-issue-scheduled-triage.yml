@@ -25,19 +25,35 @@ jobs:
     runs-on: 'ubuntu-latest'
 
     steps:
+      - name: 'Check Gemini authentication is configured'
+        id: 'preflight'
+        env:
+          GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}'
+          GOOGLE_API_KEY: '${{ secrets.GOOGLE_API_KEY }}'
+          GCP_WIF_PROVIDER: '${{ vars.GCP_WIF_PROVIDER }}'
+          GOOGLE_CLOUD_PROJECT: '${{ vars.GOOGLE_CLOUD_PROJECT }}'
+        run: |
+          if [ -n "$GEMINI_API_KEY" ] || [ -n "$GOOGLE_API_KEY" ] || { [ -n "$GCP_WIF_PROVIDER" ] && [ -n "$GOOGLE_CLOUD_PROJECT" ]; }; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Gemini authentication is not configured (no GEMINI_API_KEY/GOOGLE_API_KEY secret and no GCP_WIF_PROVIDER + GOOGLE_CLOUD_PROJECT variables); skipping scheduled triage. Add the secret or variables to re-enable it."
+          fi
       - name: 'Checkout repository'
+        if: "steps.preflight.outputs.configured == 'true'"
         uses: 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' # v4
 
       - name: 'Generate GitHub App Token'
         id: 'generate_token'
         if: |-
-          ${{ vars.APP_ID }}
+          ${{ steps.preflight.outputs.configured == 'true' && vars.APP_ID != '' }}
         uses: 'actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349' # v2
         with:
           app-id: '${{ vars.APP_ID }}'
           private-key: '${{ secrets.APP_PRIVATE_KEY }}'
 
       - name: 'Find untriaged issues'
+        if: "steps.preflight.outputs.configured == 'true'"
         id: 'find_issues'
         env:
           GITHUB_TOKEN: '${{ steps.generate_token.outputs.token || secrets.GITHUB_TOKEN }}'
