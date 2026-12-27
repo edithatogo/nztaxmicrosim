@@ -106,9 +106,37 @@ def test_get_data_metadata(sample_csv_file):
     assert "created_at" in json_response
 
 
-def test_get_nonexistent_metadata():
-    response = client.get("/data/nonexistent-id")
-    assert response.status_code == 404
+@pytest.mark.parametrize(
+    ("dataset_id", "status", "detail"),
+    [
+        ("nonexistent-id", 400, "Invalid dataset_id."),
+        ("00000000-0000-0000-0000-000000000000", 404, "Dataset not found."),
+    ],
+)
+def test_dataset_lookup_errors(dataset_id, status, detail, tmp_path, monkeypatch):
+    monkeypatch.setattr("src.api.main.UPLOAD_DIR", tmp_path)
+    request = {"year": "2023-2024", "dataset_id": dataset_id}
+    responses = [
+        client.get(f"/data/{dataset_id}"),
+        client.post("/simulation/static", json=request),
+        client.post("/optimisation/run", json={**request, "optimisation_config": {}}),
+    ]
+    for response in responses:
+        assert response.status_code == status
+        assert response.json()["detail"] == detail
+
+
+def test_dataset_lookup_rejects_symlink_escape(tmp_path, monkeypatch):
+    upload_dir = tmp_path / "uploads"
+    upload_dir.mkdir()
+    outside = tmp_path / "outside.csv"
+    outside.write_text("id\n1\n")
+    escape_id = "11111111-1111-1111-1111-111111111111"
+    (upload_dir / f"{escape_id}.csv").symlink_to(outside)
+    monkeypatch.setattr("src.api.main.UPLOAD_DIR", upload_dir)
+    response = client.get(f"/data/{escape_id}")
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid dataset_id."
 
 
 def test_run_static_simulation_default_pop():
@@ -139,15 +167,3 @@ def test_run_static_simulation_custom_pop(sample_csv_file):
     assert "total_tax_liability" in json_response
     assert "total_wff_paid" in json_response
     assert json_response["num_records"] == 2
-
-
-def test_run_static_simulation_bad_dataset_id():
-    request_body = {"year": "2023-2024", "dataset_id": "nonexistent-id"}
-    response = client.post("/simulation/static", json=request_body)
-    assert response.status_code == 404
-
-
-# Testing the async optimisation endpoint is more complex and requires
-# mocking Celery. For this exercise, we will assume the manual tests
-# during development were sufficient. A production system would need
-# proper mocking of celery.delay and AsyncResult.
