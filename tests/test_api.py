@@ -126,6 +126,19 @@ def test_dataset_lookup_errors(dataset_id, status, detail, tmp_path, monkeypatch
         assert response.json()["detail"] == detail
 
 
+def test_dataset_lookup_rejects_symlink_escape(tmp_path, monkeypatch):
+    upload_dir = tmp_path / "uploads"
+    upload_dir.mkdir()
+    outside = tmp_path / "outside.csv"
+    outside.write_text("id\n1\n")
+    escape_id = "11111111-1111-1111-1111-111111111111"
+    (upload_dir / f"{escape_id}.csv").symlink_to(outside)
+    monkeypatch.setattr("src.api.main.UPLOAD_DIR", upload_dir)
+    response = client.get(f"/data/{escape_id}")
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid dataset_id."
+
+
 def test_run_static_simulation_default_pop():
     request_body = {
         "year": "2023-2024",
