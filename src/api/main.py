@@ -75,12 +75,24 @@ async def upload_data(file: UploadFile = File(...)):
     return {"dataset_id": dataset_id, "filename": file.filename}
 
 
+def _dataset_path(dataset_id: str) -> Path:
+    try:
+        canonical = str(uuid.UUID(dataset_id))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid dataset_id.")
+    base = UPLOAD_DIR.resolve()
+    path = (base / f"{canonical}.csv").resolve()
+    if not path.is_relative_to(base):
+        raise HTTPException(status_code=400, detail="Invalid dataset_id.")
+    return path
+
+
 @app.get("/data/{dataset_id}")
 async def get_data_metadata(dataset_id: str):
     """
     Get metadata for a previously uploaded dataset.
     """
-    file_path = UPLOAD_DIR / f"{dataset_id}.csv"
+    file_path = _dataset_path(dataset_id)
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Dataset not found.")
 
@@ -98,7 +110,7 @@ async def run_static_simulation(request: StaticSimulationRequest):
     Run a static simulation for a given year with optional parameter overrides.
     """
     if request.dataset_id:
-        file_path = UPLOAD_DIR / f"{request.dataset_id}.csv"
+        file_path = _dataset_path(request.dataset_id)
         if not file_path.exists():
             raise HTTPException(status_code=404, detail="Dataset not found.")
         df = pd.read_csv(file_path)
@@ -160,8 +172,9 @@ async def run_optimisation(request: OptimisationRunRequest):
     Start a new policy optimisation job.
     """
     if request.dataset_id:
-        dataset_path = str(UPLOAD_DIR / f"{request.dataset_id}.csv")
-        if not os.path.exists(dataset_path):
+        resolved_path = _dataset_path(request.dataset_id)
+        dataset_path = str(resolved_path)
+        if not resolved_path.exists():
             raise HTTPException(status_code=404, detail="Dataset not found.")
     else:
         if default_pop_df is None:
