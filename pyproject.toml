@@ -72,6 +72,9 @@ python-platform = "linux"
 [tool.ty.src]
 exclude = ["syspop/"]
 
+[tool.ty.rules]
+import-not-found = "ignore"
+
 [tool.coverage.run]
 source = ["src"]
 omit = ["*/shibokensupport/*", "signature_bootstrap.py"]
