@@ -57,12 +57,23 @@ line-ending = "auto"
 docstring-code-format = true
 docstring-code-line-length = "dynamic"
 
-[tool.mypy]
-python_version = "3.11"
-exclude = ["^syspop/"]
-ignore_missing_imports = true
-allow_untyped_globals = true
-disable_error_code = ["var-annotated"]
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8,<0.18",
+    "ty>=1.5.0,<2",
+    "pytest>=8",
+    "pytest-cov>=6",
+]
+
+[tool.ty.environment]
+python-version = "3.11"
+python-platform = "linux"
+
+[tool.ty.src]
+exclude = ["syspop/"]
+
+[tool.ty.rules]
+import-not-found = "ignore"
 
 [tool.coverage.run]
 source = ["src"]
