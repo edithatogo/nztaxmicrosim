@@ -61,7 +61,7 @@ docstring-code-line-length = "dynamic"
 dev = [
     "ruff>=0.17.8,<0.18",
     "ty>=1.5.0,<2",
-    "pytest>=8.4.2",
+    "pytest>=9.2.0",
     "pytest-cov>=6",
 ]
 
